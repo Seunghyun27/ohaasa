@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오늘의 운세</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0b14;
+    --surface: #13131f;
+    --surface2: #1c1c2e;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8e4f0;
+    --muted: #7a7590;
+    --accent: #c9a8ff;
+    --accent2: #8b6fd4;
+    --gold: #f0c96b;
+    --gold2: #c49a35;
+    --teal: #5dd4c8;
+    --coral: #f08080;
+    --rose: #e88aad;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .stars-bg {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(139,111,212,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(93,212,200,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(11,11,20,0) 0%, var(--bg) 100%);
+  }
+
+  .stars-bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 35%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 40% 8%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 22%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 12%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(2px 2px at 85% 30%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 60%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 35% 75%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 60% 55%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 78% 65%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 78%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 5% 88%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(2px 2px at 48% 92%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 92% 45%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 3% 42%, rgba(255,255,255,0.4) 0%, transparent 100%);
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 60px 24px 80px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 64px;
+  }
+
+  .header .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .header h1 {
+    font-family: 'Gowun Batang', serif;
+    font-size: clamp(36px, 7vw, 56px);
+    font-weight: 700;
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--accent) 60%, var(--teal) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .header .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .section {
+    margin-bottom: 48px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .birth-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .input-group label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .input-group select, .input-group input {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .input-group select:focus, .input-group input:focus {
+    border-color: var(--accent2);
+  }
+
+  .input-month { width: 100px; }
+  .input-day { width: 80px; }
+
+  select option { background: #1c1c2e; }
+
+  .btn-confirm {
+    background: linear-gradient(135deg, var(--accent2), #6a4db5);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 28px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    white-space: nowrap;
+    height: 42px;
+  }
+
+  .btn-confirm:hover { opacity: 0.85; }
+  .btn-confirm:active { transform: scale(0.97); }
+
+  .zodiac-reveal {
+    display: none;
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .zodiac-reveal.visible { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .zodiac-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .zodiac-symbol {
+    width: 110px;
+    height: 110px;
+    flex-shrink: 0;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: floatStar 4s ease-in-out infinite;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(201,168,255,0.18), transparent 58%),
+      linear-gradient(145deg, rgba(201,168,255,0.12), rgba(139,111,212,0.06));
+    border: 1px solid rgba(201,168,255,0.18);
+    box-shadow:
+      inset 0 0 28px rgba(201,168,255,0.08),
+      0 0 28px rgba(201,168,255,0.10);
+  }
+
+  .zodiac-custom-svg {
+    width: 92px;
+    height: 92px;
+    display: block;
+    color: #b98cff;
+    filter:
+      drop-shadow(0 0 8px rgba(185,140,255,0.82))
+      drop-shadow(0 0 22px rgba(139,111,212,0.48));
+  }
+
+  .zodiac-custom-svg svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .zodiac-svg-line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 7.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .zodiac-icon-only {
+    font-size: 58px;
+    line-height: 1;
+    color: var(--accent);
+    text-shadow:
+      0 0 12px rgba(201,168,255,0.65),
+      0 0 26px rgba(139,111,212,0.35);
+  }
+
+  @keyframes floatStar {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-6px); }
+  }
+
+  .zodiac-info h2 {
+    font-family: 'Gowun Batang', serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .zodiac-info .date-range {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+
+  .zodiac-info .desc {
+    font-size: 14px;
+    color: rgba(232,228,240,0.7);
+    line-height: 1.8;
+  }
+
+  .trait-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .pill {
+    background: rgba(201,168,255,0.1);
+    border: 1px solid rgba(201,168,255,0.2);
+    border-radius: 20px;
+    font-size: 11px;
+    padding: 4px 12px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  .fortune-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .fortune-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .fortune-card:hover { border-color: var(--border2); }
+
+  .fortune-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .fortune-card.love::before    { background: linear-gradient(90deg, var(--rose), transparent); }
+  .fortune-card.money::before   { background: linear-gradient(90deg, var(--gold), transparent); }
+  .fortune-card.health::before  { background: linear-gradient(90deg, var(--teal), transparent); }
+  .fortune-card.work::before    { background: linear-gradient(90deg, var(--accent), transparent); }
+  .fortune-card.luck::before    { background: linear-gradient(90deg, #a8e6cf, transparent); }
+
+  .fortune-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .fortune-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .fortune-icon { font-size: 18px; }
+  .fortune-icon.love    { color: var(--rose); }
+  .fortune-icon.money   { color: var(--gold); }
+  .fortune-icon.health  { color: var(--teal); }
+  .fortune-icon.work    { color: var(--accent); }
+  .fortune-icon.luck    { color: #a8e6cf; }
+
+  .stars-row {
+    display: flex;
+    gap: 3px;
+  }
+
+  .star {
+    font-size: 12px;
+    color: var(--border2);
+    transition: color 0.3s;
+  }
+
+  .star.filled { color: var(--gold); }
+
+  .fortune-score {
+    font-size: 28px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 4px;
+  }
+
+  .fortune-score.love    { color: var(--rose); }
+  .fortune-score.money   { color: var(--gold); }
+  .fortune-score.health  { color: var(--teal); }
+  .fortune-score.work    { color: var(--accent); }
+  .fortune-score.luck    { color: #a8e6cf; }
+
+  .fortune-desc {
+    font-size: 13px;
+    color: rgba(232,228,240,0.6);
+    line-height: 1.75;
+    margin-top: 8px;
+  }
+
+  .overall-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .overall-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 50%, rgba(201,168,255,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .overall-score-ring {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Gowun Batang', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--lucky-color, var(--gold));
+    border: 2px solid var(--lucky-color-alpha, rgba(240,201,107,0.3));
+    background: var(--lucky-color-bg, rgba(240,201,107,0.05));
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .overall-text h3 {
+    font-family: 'Gowun Batang', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--lucky-color, var(--gold));
+    margin-bottom: 6px;
+  }
+
+  .overall-text p {
+    font-size: 14px;
+    color: rgba(232,228,240,0.65);
+    line-height: 1.75;
+  }
+
+  .lucky-items {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+
+  .lucky-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+
+  .lucky-badge span {
+    font-size: 11px;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 2px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .loading-shimmer {
+    display: none;
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 0.1em;
+  }
+
+  .loading-shimmer.visible { display: block; }
+
+  .loading-shimmer::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 16px auto 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-msg {
+    background: rgba(224,77,77,0.08);
+    border: 1px solid rgba(224,77,77,0.2);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--coral);
+    margin-top: 12px;
+    display: none;
+  }
+
+  .error-msg.visible { display: block; }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 48px 0;
+  }
+
+  @media (max-width: 560px) {
+    .zodiac-card { flex-direction: column; align-items: flex-start; }
+    .birth-card { flex-direction: column; align-items: stretch; }
+    .btn-confirm { width: 100%; justify-content: center; }
+    .overall-banner { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div class="stars-bg"></div>
+
+<div class="container">
+
+  <header class="header">
+    <p class="eyebrow">오늘의 별자리 운세</p>
+    <h1>おは朝 | 오하아사</h1>
+    <p class="subtitle">생일을 입력하면 오늘 하루의 운세를 알려드립니다</p>
+  </header>
+
+  <div class="section">
+    <p class="section-label">생일 입력</p>
+    <div class="birth-card">
+      <div class="input-group">
+        <label>월</label>
+        <select id="sel-month" class="input-month">
+          <option value="">월 선택</option>
+          <option value="1">1월</option><option value="2">2월</option>
+          <option value="3">3월</option><option value="4">4월</option>
+          <option value="5">5월</option><option value="6">6월</option>
+          <option value="7">7월</option><option value="8">8월</option>
+          <option value="9">9월</option><option value="10">10월</option>
+          <option value="11">11월</option><option value="12">12월</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>일</label>
+        <select id="sel-day" class="input-day">
+          <option value="">일 선택</option>
+        </select>
+      </div>
+      <button class="btn-confirm" onclick="confirmBirthday()">운세 보기 ✦</button>
+    </div>
+    <div class="error-msg" id="error-msg">월과 일을 모두 선택해 주세요.</div>
+  </div>
+
+  <div class="zodiac-reveal" id="zodiac-reveal">
+    <div class="section">
+      <p class="section-label">나의 별자리</p>
+      <div class="zodiac-card">
+        <div class="zodiac-symbol" id="zodiac-symbol"></div>
+        <div class="zodiac-info">
+          <h2 id="zodiac-name"></h2>
+          <p class="date-range" id="zodiac-dates"></p>
+          <p class="desc" id="zodiac-desc"></p>
+          <div class="trait-pills" id="zodiac-traits"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading-shimmer" id="loading">운세를 불러오는 중입니다</div>
+
+  <div id="fortune-section" style="display:none;">
+    <div class="divider"></div>
+    <div class="section">
+      <p class="section-label">오늘의 종합운</p>
+      <div class="overall-banner" id="overall-banner">
+        <div class="overall-score-ring" id="overall-score"></div>
+        <div class="overall-text">
+          <h3 id="overall-title"></h3>
+          <p id="overall-desc"></p>
+          <div class="lucky-items" id="lucky-items"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-label">분야별 운세</p>
+      <div class="fortune-grid" id="fortune-grid"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ZODIAC_DATA = {
+  aries:       { name:'양자리', dates:'3월 21일 — 4월 19일', desc:'불의 기운을 타고난 개척자. 어떤 도전도 두려움 없이 맞서는 용기와 에너지가 넘칩니다.', traits:['열정적','개척정신','용감함','직관적'], colorKey:'coral' },
+  taurus:      { name:'황소자리', dates:'4월 20일 — 5월 20일', desc:'땅의 기운으로 단단한 안정감과 미적 감각을 지닌 사람. 꾸준함과 인내심이 강점입니다.', traits:['안정적','인내심','현실적','미적감각'], colorKey:'teal' },
+  gemini:      { name:'쌍둥이자리', dates:'5월 21일 — 6월 20일', desc:'바람처럼 자유롭고 호기심 많은 지식인. 다양한 관심사와 뛰어난 언어 감각을 지녔습니다.', traits:['호기심','적응력','재치','다재다능'], colorKey:'accent' },
+  cancer:      { name:'게자리', dates:'6월 21일 — 7월 22일', desc:'달의 영향을 받는 깊은 감성의 소유자. 가족과 인연에 대한 강한 유대감을 지닙니다.', traits:['감성적','직관적','보호본능','충실함'], colorKey:'rose' },
+  leo:         { name:'사자자리', dates:'7월 23일 — 8월 22일', desc:'태양을 닮은 카리스마와 빛나는 존재감. 무대 위에서 빛나는 천성의 리더입니다.', traits:['카리스마','창의적','리더십','관대함'], colorKey:'gold' },
+  virgo:       { name:'처녀자리', dates:'8월 23일 — 9월 22일', desc:'섬세한 눈으로 세상을 분석하는 완벽주의자. 지성과 실용적인 감각이 빛납니다.', traits:['분석적','세심함','완벽주의','실용적'], colorKey:'teal' },
+  libra:       { name:'천칭자리', dates:'9월 23일 — 10월 22일', desc:'균형과 조화를 추구하는 외교관. 아름다움과 정의에 대한 감각이 남다릅니다.', traits:['균형감','외교적','심미안','공정함'], colorKey:'accent' },
+  scorpio:     { name:'전갈자리', dates:'10월 23일 — 11월 21일', desc:'깊은 물처럼 신비롭고 강렬한 내면의 소유자. 집중력과 통찰력이 탁월합니다.', traits:['직관적','집중력','열정','통찰력'], colorKey:'coral' },
+  sagittarius: { name:'사수자리', dates:'11월 22일 — 12월 21일', desc:'자유를 향해 달리는 모험가. 철학적 사고와 낙관적인 에너지로 세상을 탐험합니다.', traits:['낙관적','모험심','철학적','자유로움'], colorKey:'gold' },
+  capricorn:   { name:'염소자리', dates:'12월 22일 — 1월 19일', desc:'산 정상을 향해 묵묵히 오르는 현실주의자. 책임감과 인내로 목표를 달성합니다.', traits:['책임감','인내심','현실적','목표지향'], colorKey:'muted' },
+  aquarius:    { name:'물병자리', dates:'1월 20일 — 2월 18일', desc:'시대를 앞서가는 혁신가. 독창적인 아이디어와 인류애로 세상을 바꿉니다.', traits:['독창적','인도주의','혁신적','독립적'], colorKey:'teal' },
+  pisces:      { name:'물고기자리', dates:'2월 19일 — 3월 20일', desc:'꿈과 현실의 경계를 유영하는 예술가. 공감 능력과 상상력이 무한합니다.', traits:['공감능력','창의적','직관적','몽환적'], colorKey:'rose' }
+};
+
+
+const ZODIAC_ICONS = {
+  aries:'♈', taurus:'♉', gemini:'♊', cancer:'♋',
+  leo:'♌', virgo:'♍', libra:'♎', scorpio:'♏',
+  sagittarius:'♐', capricorn:'♑', aquarius:'♒', pisces:'♓'
+};
+
+
+const ZODIAC_CUSTOM_ICONS = {
+  aries:`<svg viewBox="0 0 120 120"><path class="zodiac-svg-line" d="M60 88V52c0-20-13-34-29-30-20 5-19 33 3 42"/><path class="zodiac-svg-line" d="M60 52c0-20 13-34 29-30 20 5 19 33-3 42"/></svg>`,
+  taurus:`<svg viewBox="0 0 120 120"><circle class="zodiac-svg-line" cx="60" cy="70" r="25"/><path class="zodiac-svg-line" d="M39 55C18 34 28 16 48 28"/><path class="zodiac-svg-line" d="M81 55c21-21 11-39-9-27"/></svg>`,
+  gemini:`<svg viewBox="0 0 120 120"><path class="zodiac-svg-line" d="M34 24c17 6 35 6 52 0"/><path class="zodiac-svg-line" d="M34 96c17-6 35-6 52 0"/><path class="zodiac-svg-line" d="M44 27v66"/><path class="zodiac-svg-line" d="M76 27v66"/></svg>`,
+  cancer:`<svg viewBox="0 0 120 120"><path class="zodiac-svg-line" d="M76 38c-6-11-20-14-31-7-13 8-16 26-4 36 11 10 29 5 31-10"/><path class="zodiac-svg-line" d="M44 82c6 11 20 14 31 7 13-8 16-26 4-36-11-10-29-5-31 10"/></svg>`,
+  leo:`<svg viewBox="0 0 120 120"><path class="zodiac-svg-line" d="M45 82c-13-8-19-24-13-38 6-15 22-22 38-17 14 5 22 19 18 32-3 11-13 17-25 15"/><path class="zodiac-svg-line" d="M63 74c13 0 23 9 23 21 0 8-5 13-13 13-10 0-17-9-13-19"/></svg>`,
+  virgo:`<svg viewBox="0 0 120 120"><path class="zodiac-svg-line" d="M25 90V38c0-8 6-14 14-14s14 6 14 14v52"/><path class="zodiac-svg-line" d="M53 90V38c0-8 6-14 14-14s14 6 14 14v50"/><path class="zodiac-svg-line" d="M81 38c0-8 6-14 14-14 8 0 14 6 14 14 0 18-15 32-34 32"/><path class="zodiac-svg-line" d="M89 72l18 20"/></svg>`,
+  libra:`<svg viewBox="0 0 120 120"><path class="zodiac-svg-line" d="M24 78h72"/><path class="zodiac-svg-line" d="M31 94h58"/><path class="zodiac-svg-line" d="M42 62c0-13 8-24 18-24s18 11 18 24"/><path class="zodiac-svg-line" d="M42 62H24M78 62h18"/></svg>`,
+  scorpio:`<svg viewBox="0 0 120 120"><path class="zodiac-svg-line" d="M24 90V38c0-8 6-14 14-14s14 6 14 14v52"/><path class="zodiac-svg-line" d="M52 90V38c0-8 6-14 14-14s14 6 14 14v42"/><path class="zodiac-svg-line" d="M80 38c0-8 6-14 14-14 8 0 14 6 14 14v35c0 13-10 23-23 23"/><path class="zodiac-svg-line" d="M91 82l-7 14 16-1"/></svg>`,
+  sagittarius:`<svg viewBox="0 0 120 120"><path class="zodiac-svg-line" d="M30 90L88 32"/><path class="zodiac-svg-line" d="M62 32h26v26"/><path class="zodiac-svg-line" d="M37 39l44 44"/></svg>`,
+  capricorn:`<svg viewBox="0 0 120 120"><path class="zodiac-svg-line" d="M24 87V42c0-10 8-18 18-18s18 8 18 18v37"/><path class="zodiac-svg-line" d="M60 79c0 16 12 29 28 29 12 0 21-8 21-19 0-14-12-24-29-22-13 2-23 12-23 25"/></svg>`,
+  aquarius:`<svg viewBox="0 0 120 120"><path class="zodiac-svg-line" d="M20 45c10-13 20 13 30 0s20 13 30 0 20 13 30 0"/><path class="zodiac-svg-line" d="M20 73c10-13 20 13 30 0s20 13 30 0 20 13 30 0"/></svg>`,
+  pisces:`<svg viewBox="0 0 120 120"><path class="zodiac-svg-line" d="M38 24c18 18 18 54 0 72"/><path class="zodiac-svg-line" d="M82 24c-18 18-18 54 0 72"/><path class="zodiac-svg-line" d="M60 22v76"/><path class="zodiac-svg-line" d="M38 60h44"/></svg>`
+};
+
+
+const FORTUNE_ICONS = { love:'♡', money:'◈', health:'✦', work:'◉', luck:'✿' };
+const FORTUNE_LABELS = { love:'애정운', money:'재물운', health:'건강운', work:'직업운', luck:'행운지수' };
+
+function getZodiac(month, day) {
+  const m = parseInt(month), d = parseInt(day);
+  if ((m===3&&d>=21)||(m===4&&d<=19)) return 'aries';
+  if ((m===4&&d>=20)||(m===5&&d<=20)) return 'taurus';
+  if ((m===5&&d>=21)||(m===6&&d<=20)) return 'gemini';
+  if ((m===6&&d>=21)||(m===7&&d<=22)) return 'cancer';
+  if ((m===7&&d>=23)||(m===8&&d<=22)) return 'leo';
+  if ((m===8&&d>=23)||(m===9&&d<=22)) return 'virgo';
+  if ((m===9&&d>=23)||(m===10&&d<=22)) return 'libra';
+  if ((m===10&&d>=23)||(m===11&&d<=21)) return 'scorpio';
+  if ((m===11&&d>=22)||(m===12&&d<=21)) return 'sagittarius';
+  if ((m===12&&d>=22)||(m===1&&d<=19)) return 'capricorn';
+  if ((m===1&&d>=20)||(m===2&&d<=18)) return 'aquarius';
+  return 'pisces';
+}
+
+function updateDayOptions() {
+  const month = parseInt(document.getElementById('sel-month').value);
+  const sel = document.getElementById('sel-day');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">일 선택</option>';
+  if (!month) return;
+  const days = [0,31,29,31,30,31,30,31,31,30,31,30,31][month];
+  for (let i=1; i<=days; i++) {
+    const o = document.createElement('option');
+    o.value = i; o.textContent = i+'일';
+    if (i == prev) o.selected = true;
+    sel.appendChild(o);
+  }
+}
+
+document.getElementById('sel-month').addEventListener('change', updateDayOptions);
+
+function showZodiac(zodiacKey) {
+  const z = ZODIAC_DATA[zodiacKey];
+  document.getElementById('zodiac-symbol').innerHTML = `<div class="zodiac-custom-svg">${ZODIAC_CUSTOM_ICONS[zodiacKey]}</div>`;
+  document.getElementById('zodiac-name').textContent = z.name;
+  document.getElementById('zodiac-dates').textContent = z.dates;
+  document.getElementById('zodiac-desc').textContent = z.desc;
+  const pills = document.getElementById('zodiac-traits');
+  pills.innerHTML = z.traits.map(t=>`<span class="pill">${t}</span>`).join('');
+  const rev = document.getElementById('zodiac-reveal');
+  rev.classList.remove('visible');
+  void rev.offsetWidth;
+  rev.classList.add('visible');
+}
+
+function renderStars(n) {
+  return [1,2,3,4,5].map(i=>`<span class="star${i<=n?' filled':''}" aria-hidden="true">★</span>`).join('');
+}
+
+function luckyColorToCSS(colorName) {
+  const map = {
+    '레드':['#e87070','rgba(232,112,112,0.25)','rgba(232,112,112,0.07)'],
+    '빨강':['#e87070','rgba(232,112,112,0.25)','rgba(232,112,112,0.07)'],
+    '빨간':['#e87070','rgba(232,112,112,0.25)','rgba(232,112,112,0.07)'],
+    '오렌지':['#f0a050','rgba(240,160,80,0.25)','rgba(240,160,80,0.07)'],
+    '주황':['#f0a050','rgba(240,160,80,0.25)','rgba(240,160,80,0.07)'],
+    '골드':['#f0c96b','rgba(240,201,107,0.3)','rgba(240,201,107,0.07)'],
+    '금색':['#f0c96b','rgba(240,201,107,0.3)','rgba(240,201,107,0.07)'],
+    '옐로우':['#e8d860','rgba(232,216,96,0.3)','rgba(232,216,96,0.07)'],
+    '노랑':['#e8d860','rgba(232,216,96,0.3)','rgba(232,216,96,0.07)'],
+    '노란':['#e8d860','rgba(232,216,96,0.3)','rgba(232,216,96,0.07)'],
+    '그린':['#6dd49a','rgba(109,212,154,0.25)','rgba(109,212,154,0.07)'],
+    '초록':['#6dd49a','rgba(109,212,154,0.25)','rgba(109,212,154,0.07)'],
+    '민트':['#5dd4c8','rgba(93,212,200,0.25)','rgba(93,212,200,0.07)'],
+    '민트색':['#5dd4c8','rgba(93,212,200,0.25)','rgba(93,212,200,0.07)'],
+    '티파니':['#5dd4c8','rgba(93,212,200,0.25)','rgba(93,212,200,0.07)'],
+    '하늘':['#70b8e8','rgba(112,184,232,0.25)','rgba(112,184,232,0.07)'],
+    '하늘색':['#70b8e8','rgba(112,184,232,0.25)','rgba(112,184,232,0.07)'],
+    '블루':['#70b8e8','rgba(112,184,232,0.25)','rgba(112,184,232,0.07)'],
+    '파랑':['#70b8e8','rgba(112,184,232,0.25)','rgba(112,184,232,0.07)'],
+    '파란':['#70b8e8','rgba(112,184,232,0.25)','rgba(112,184,232,0.07)'],
+    '네이비':['#5060c8','rgba(80,96,200,0.3)','rgba(80,96,200,0.07)'],
+    '남색':['#5060c8','rgba(80,96,200,0.3)','rgba(80,96,200,0.07)'],
+    '퍼플':['#c9a8ff','rgba(201,168,255,0.3)','rgba(201,168,255,0.08)'],
+    '보라':['#c9a8ff','rgba(201,168,255,0.3)','rgba(201,168,255,0.08)'],
+    '바이올렛':['#b880f0','rgba(184,128,240,0.3)','rgba(184,128,240,0.07)'],
+    '딥 퍼플':['#a060e0','rgba(160,96,224,0.3)','rgba(160,96,224,0.07)'],
+    '핑크':['#e88aad','rgba(232,138,173,0.25)','rgba(232,138,173,0.07)'],
+    '로즈':['#e88aad','rgba(232,138,173,0.25)','rgba(232,138,173,0.07)'],
+    '분홍':['#e88aad','rgba(232,138,173,0.25)','rgba(232,138,173,0.07)'],
+    '화이트':['#d0cce0','rgba(208,204,224,0.3)','rgba(208,204,224,0.07)'],
+    '흰색':['#d0cce0','rgba(208,204,224,0.3)','rgba(208,204,224,0.07)'],
+    '실버':['#a0a0b8','rgba(160,160,184,0.3)','rgba(160,160,184,0.07)'],
+    '은색':['#a0a0b8','rgba(160,160,184,0.3)','rgba(160,160,184,0.07)'],
+    '블랙':['#9090a8','rgba(144,144,168,0.3)','rgba(144,144,168,0.07)'],
+    '검정':['#9090a8','rgba(144,144,168,0.3)','rgba(144,144,168,0.07)'],
+    '브라운':['#c0926a','rgba(192,146,106,0.25)','rgba(192,146,106,0.07)'],
+    '갈색':['#c0926a','rgba(192,146,106,0.25)','rgba(192,146,106,0.07)'],
+  };
+  const lower = colorName.replace(/\s+/g,'').toLowerCase();
+  for (const [k,v] of Object.entries(map)) {
+    if (lower.includes(k.replace(/\s+/g,'').toLowerCase())) return v;
+  }
+  return ['#f0c96b','rgba(240,201,107,0.3)','rgba(240,201,107,0.07)'];
+}
+
+function renderFortune(data) {
+  const categories = ['love','money','health','work','luck'];
+  const grid = document.getElementById('fortune-grid');
+  grid.innerHTML = '';
+
+  const overall = document.getElementById('overall-score');
+  overall.textContent = data.overall_score;
+  document.getElementById('overall-title').textContent = data.overall_title;
+  document.getElementById('overall-desc').textContent = data.overall_message;
+
+  const [lc, lca, lcbg] = luckyColorToCSS(data.lucky_color);
+  const banner = document.getElementById('overall-banner');
+  banner.style.setProperty('--lucky-color', lc);
+  banner.style.setProperty('--lucky-color-alpha', lca);
+  banner.style.setProperty('--lucky-color-bg', lcbg);
+
+  const lucky = document.getElementById('lucky-items');
+  lucky.innerHTML = `
+    <div class="lucky-badge"><span>행운의 색</span>${data.lucky_color}</div>
+    <div class="lucky-badge"><span>행운의 숫자</span>${data.lucky_number}</div>
+    <div class="lucky-badge"><span>오늘의 키워드</span>${data.keyword}</div>
+  `;
+
+  categories.forEach(cat => {
+    const info = data[cat];
+    const card = document.createElement('div');
+    card.className = `fortune-card ${cat}`;
+    const score = Math.round(info.score);
+    const stars = Math.round(score / 20);
+    card.innerHTML = `
+      <div class="fortune-header">
+        <div class="fortune-title">
+          <span class="fortune-icon ${cat}" aria-hidden="true">${FORTUNE_ICONS[cat]}</span>
+          ${FORTUNE_LABELS[cat]}
+        </div>
+        <div class="stars-row" aria-label="${stars}점 만점 5점">${renderStars(stars)}</div>
+      </div>
+      <div class="fortune-score ${cat}">${score}</div>
+      <div class="fortune-desc">${info.desc}</div>
+    `;
+    grid.appendChild(card);
+  });
+
+  document.getElementById('fortune-section').style.display = 'block';
+}
+
+
+function seededRandom(seedText) {
+  let seed = 0;
+  for (let i = 0; i < seedText.length; i++) {
+    seed = (seed * 31 + seedText.charCodeAt(i)) >>> 0;
+  }
+  return function() {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+function generateFortune(zodiacKey) {
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const rand = seededRandom(todayKey + zodiacKey);
+
+  const pick = arr => arr[Math.floor(rand() * arr.length)];
+  const score = () => Math.floor(rand() * 31) + 70;
+
+  const titles = ['빛나는 하루', '좋은 흐름', '기회의 날', '차분한 행운', '반짝이는 순간'];
+  const messages = [
+    '오늘은 서두르기보다 리듬을 지키면 좋은 결과가 따라옵니다.',
+    '작은 선택 하나가 기분 좋은 변화로 이어질 수 있는 하루입니다.',
+    '주변 사람과의 대화 속에서 뜻밖의 힌트를 얻게 됩니다.',
+    '자신감을 가지고 움직이면 평소보다 일이 부드럽게 풀립니다.',
+    '무리하지 않는 선에서 도전하면 만족스러운 결과가 생깁니다.'
+  ];
+  const descs = [
+    '가볍게 시작한 일이 좋은 방향으로 이어질 수 있어요.',
+    '차분하게 판단하면 실수를 줄이고 흐름을 잡을 수 있어요.',
+    '주변의 도움을 받아들이면 생각보다 쉽게 풀립니다.',
+    '작은 배려와 여유가 오늘의 행운을 키워줍니다.',
+    '지나친 걱정보다 현재 할 수 있는 일에 집중해 보세요.'
+  ];
+  const colors = ['딥 퍼플', '문라이트 블루', '소프트 골드', '에메랄드', '로즈 핑크', '실버'];
+  const keywords = ['집중', '행운', '여유', '기회', '대화', '균형'];
+
+  return {
+    overall_score: score(),
+    overall_title: pick(titles),
+    overall_message: pick(messages),
+    lucky_color: pick(colors),
+    lucky_number: Math.floor(rand() * 99) + 1,
+    keyword: pick(keywords),
+    love:   { score: score(), desc: pick(descs) },
+    money:  { score: score(), desc: pick(descs) },
+    health: { score: score(), desc: pick(descs) },
+    work:   { score: score(), desc: pick(descs) },
+    luck:   { score: score(), desc: pick(descs) }
+  };
+}
+
+async function confirmBirthday() {
+  const month = document.getElementById('sel-month').value;
+  const day   = document.getElementById('sel-day').value;
+  const errEl = document.getElementById('error-msg');
+
+  if (!month || !day) {
+    errEl.textContent = '월과 일을 모두 선택해 주세요.';
+    errEl.classList.add('visible');
+    return;
+  }
+
+  errEl.classList.remove('visible');
+
+  const zodiacKey = getZodiac(month, day);
+  showZodiac(zodiacKey);
+
+  document.getElementById('loading').classList.add('visible');
+  document.getElementById('fortune-section').style.display = 'none';
+
+  await new Promise(resolve => setTimeout(resolve, 650));
+
+  const fortune = generateFortune(zodiacKey);
+
+  document.getElementById('loading').classList.remove('visible');
+  renderFortune(fortune);
+
+  document.getElementById('fortune-section').scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+}
+</script>
+</body>
+</html>
